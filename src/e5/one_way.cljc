@@ -10,16 +10,15 @@
                         :states  {:r {}}}
               :running {:initial :r
                         :states  {:r  {:on {:next :ra
-                                            :halt :halted}}   ; đang :r -> dừng ngay về :r
+                                            :halt :halted}}    ; at :r -> halt immediately to :r
                                   :ra {:on {:next :g
-                                            :halt :halted}}   ; đang :ra -> dừng ngay về :r
+                                            :halt :halted}}    ; at :ra -> halt immediately to :r
                                   :g  {:on {:next :a
-                                            :halt :halting.g}} ; đang :g -> ghi nhớ dừng, đi tiếp :a
+                                            :halt :halting.g}} ; at :g -> record halt request, proceed to :a
                                   :a  {:on {:next :r
-                                            :halt :halting.a}}}} ; đang :a -> ghi nhớ dừng, chờ hết :a
-              :halting {:on     {:run :running}
-                        :states {:g {:on {:next :a}}
-                                 :a {:on {:next :halted}}}}}})) ; hết pha :a -> về :halted (:r)
+                                            :halt :halting.a}}}} ; at :a -> record halt request, wait for :a to finish
+              :halting {:states {:g {:on {:next :a}}
+                                 :a {:on {:next :halted}}}}}})) ; finish :a phase -> return to :halted (:r)
 
 (comment
   (def service (fsm/service machine))
